@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arabic letter shapes</title>
-<meta name="claude:search" content="A quiz for learning how Arabic letters change shape on their own and at the beginning, middle and end of a word. A large letter shape appears and the learner taps, types or says which letter it is, with an optional second question about where it sits in a word, and a reverse mode for finding the right shape. Includes a reference chart of every letter in four positions with a cover-and-reveal self test. Works like a flashcard drill for the letter-forms page of a Qaida.">
+<meta name="claude:search" content="A quiz for learning how Arabic letters change shape on their own and at the beginning, middle and end of a word. A large letter shape appears and the learner taps, types or says which letter it is, then answers where that shape sits in a word, and a reverse mode asks for the right shape. Includes a reference chart of every letter in four positions with a cover-and-reveal self test. Works like a flashcard drill for the letter-forms page of a Qaida.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
@@ -182,7 +182,6 @@ button,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
     <div class="seg" id="posSeg" role="group" aria-label="Positions"></div>
   </fieldset>
   <fieldset><legend>More</legend>
-    <label class="tog" id="askPosRow"><input type="checkbox" id="askPos"><span>Also ask where the shape sits in a word</span></label>
     <label class="tog"><input type="checkbox" id="tricky"><span>Use look-alike letters as the wrong answers</span></label>
     <label class="tog" id="extrasRow"><input type="checkbox" id="extras"><span>Include the extra end shapes (<span lang="ar">ة ى</span> and hamza seats)</span></label>
     <div class="len">Questions per round <div class="seg" id="lenSeg" role="group" aria-label="Questions per round"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button></div></div>
@@ -399,7 +398,7 @@ function match(raw) {
 
 // ---------- settings and saved progress ----------
 const KEY = 'letter-shapes-v1';
-const DEF = {mode:'name', ans:'tap', lang:'ar', letters:L.map(l => l.id), pos:[...POS], askPos:false, tricky:false, extras:false, len:10};
+const DEF = {mode:'name', ans:'tap', lang:'ar', letters:L.map(l => l.id), pos:[...POS], tricky:false, extras:false, len:10};
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
 let S = Object.assign({}, DEF, saved.s || {});
@@ -489,7 +488,7 @@ function startRound(pool, n) {
   const items = makeRound(pool, n || S.len);
   for (const q of items) q.opts = q.mode === 'name' ? shuffle([q.id, ...distractors(q, 3)]) : findOptions(q);
   G = {items, i:0, right:0, posRight:0, posAsked:0, missed:[], done:false,
-       settings:{ans:S.ans, askPos:S.askPos, extras:S.extras && items.some(q => q.mode === 'name')}};
+       settings:{ans:S.ans, askPos:true, extras:S.extras && items.some(q => q.mode === 'name')}};
   showQ('play');
   paintQ();
 }
@@ -790,9 +789,8 @@ function paintSet() {
   pressSeg($('#lenSeg'), S.len);
   for (const b of chips.children) b.setAttribute('aria-pressed', String(S.letters.includes(b.dataset.id)));
   $('#ansSet').hidden = S.mode !== 'name';
-  $('#askPosRow').hidden = S.mode !== 'name';
   $('#extrasRow').hidden = S.mode !== 'name';
-  $('#askPos').checked = S.askPos; $('#tricky').checked = S.tricky; $('#extras').checked = S.extras;
+  $('#tricky').checked = S.tricky; $('#extras').checked = S.extras;
   const n = buildPool().length;
   const pi = $('#poolInfo');
   pi.className = n ? 'hint' : 'hint warn';
@@ -818,7 +816,6 @@ chips.onclick = e => {
 $('#allL').onclick = () => change(() => S.letters = L.map(l => l.id));
 $('#noneL').onclick = () => change(() => S.letters = []);
 $('#nonJ').onclick = () => change(() => S.letters = L.filter(l => l.kind === 'n').map(l => l.id));
-$('#askPos').onchange = e => change(() => S.askPos = e.target.checked);
 $('#tricky').onchange = e => change(() => S.tricky = e.target.checked);
 $('#extras').onchange = e => change(() => S.extras = e.target.checked);
 $('#start').onclick = () => startRound();
