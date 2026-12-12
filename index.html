@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arabic letter shapes</title>
+<meta name="claude:search" content="A quiz for learning how Arabic letters change shape on their own and at the beginning, middle and end of a word. A large letter shape appears and the learner taps, types or says which letter it is, with an optional second question about where it sits in a word, and a reverse mode for finding the right shape. Includes a reference chart of every letter in four positions with a cover-and-reveal self test. Works like a flashcard drill for the letter-forms page of a Qaida.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#1b1917;--mute:#68625c;--line:#e2ddd6;--soft:#f5f2ee;--red:#d4342a;--ok:#1d7a4c;--oks:#e5f4eb;--no:#a85208;--nos:#fcefe0;--ar:"Noto Naskh Arabic","Geeza Pro","Noto Sans Arabic","Arabic Typesetting",serif;--ui:"Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+@supports (color:light-dark(#000,#fff)){:root{--bg:light-dark(#fff,#151413);--ink:light-dark(#1b1917,#f2eee8);--mute:light-dark(#68625c,#aaa49d);--line:light-dark(#e2ddd6,#37332f);--soft:light-dark(#f5f2ee,#201e1c);--red:light-dark(#d4342a,#ff6f63);--ok:light-dark(#1d7a4c,#63d29b);--oks:light-dark(#e5f4eb,#15301f);--no:light-dark(#a85208,#f3a650);--nos:light-dark(#fcefe0,#362612)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 var(--ui);overflow-x:clip}
+[lang=ar]{font-family:var(--ar)}
+button,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+.ghost{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer;font-weight:700}
+.primary{display:block;width:100%;margin-top:16px;min-height:54px;border:0;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:700;font-size:18px;cursor:pointer}
+.primary:disabled{opacity:.4;cursor:default}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--soft);border-radius:22px;padding:3px}
+.seg button{border:0;background:none;min-height:44px;padding:0 15px;border-radius:999px;cursor:pointer;font-weight:700;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0003}
+.hint{font-size:15px;color:var(--mute);margin:0}
+.view{max-width:660px;margin:0 auto;padding:14px 16px 48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;background:var(--bg)}
+.brand{display:flex;align-items:baseline;gap:10px;margin-inline-end:auto;font-weight:700;font-size:18px;white-space:nowrap}
+.brand span{font-weight:700;color:var(--red);font-size:19px}
+@media(max-width:430px){.brand span{display:none}}
+</style>
+<claude-header class="top">
+  <div class="brand">Letter shapes <span lang="ar" dir="rtl">رسم الحرف في الكلمة</span></div>
+  <div class="seg" role="group" aria-label="View">
+    <button id="tabQuiz" aria-pressed="true">Quiz</button>
+    <button id="tabChart" aria-pressed="false">Chart</button>
+  </div>
+</claude-header>
+
+<main>
+
+<style>
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.prog{flex:1;height:8px;border-radius:9px;background:var(--soft);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--red);border-radius:9px;transition:width .3s}
+.count{font-size:15px;color:var(--mute);white-space:nowrap}
+.ask{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin:2px 2px 10px}
+.ask h1{font-size:clamp(25px,6.4vw,34px);line-height:1.08;margin:0}
+.ask p{margin:0;color:var(--mute);font-size:21px}
+.card{display:grid;place-items:center;min-height:clamp(170px,31vh,290px);border:1.5px solid var(--line);border-radius:22px;background:var(--soft);padding:6px 10px}
+.glyph{font:700 clamp(104px,40vw,200px)/1.4 var(--ar);white-space:nowrap}
+.target{display:grid;justify-items:center;text-align:center;gap:2px}
+.target b{font:700 clamp(70px,22vw,110px)/1.35 var(--ar);color:var(--red)}
+.target span{font-size:22px;font-weight:700}
+.target em{font-style:normal;font-size:19px}
+.target small{font-size:18px;color:var(--mute)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.opt{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:96px;border:2px solid var(--line);border-radius:16px;background:var(--bg);cursor:pointer;padding:4px 6px}
+.opt b{font:700 40px/1.35 var(--ar)}
+.opt span{font-size:16px;color:var(--mute);line-height:1.2}
+.opt.shape{min-height:108px}
+.opt.shape b{font-size:54px;line-height:1.5;white-space:nowrap}
+.opt:not(:disabled):hover{border-color:var(--ink)}
+.opt:disabled{cursor:default}
+.opt:disabled:not(.ok):not(.no){opacity:.5}
+.opt.ok{border-color:var(--ok);background:var(--oks)}
+.opt.no{border-color:var(--no);background:var(--nos)}
+</style>
+<section id="play" class="view">
+  <div class="bar">
+    <div class="prog"><i id="progFill"></i></div>
+    <span class="count" id="count"></span>
+    <span class="count" id="score"></span>
+    <button class="ghost" id="openSet">Settings</button>
+  </div>
+  <div class="ask"><h1 id="askEn">Which letter is this?</h1><p id="askAr" lang="ar" dir="rtl">ما هذا الحرف؟</p></div>
+  <div class="card" id="card"><span class="glyph" id="glyph" lang="ar" dir="rtl"></span></div>
+  <div class="opts" id="opts"></div>
+
+  <style>
+  .say{margin-top:14px;display:grid;gap:12px}
+  .microw{display:flex;align-items:center;gap:14px}
+  .mic{flex:none;width:76px;height:76px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center;cursor:pointer;position:relative}
+  .mic svg{width:32px;height:32px}
+  .mic.on::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:3px solid var(--red);animation:pulse 1.2s ease-out infinite}
+  @keyframes pulse{from{opacity:1;transform:scale(.92)}to{opacity:0;transform:scale(1.22)}}
+  .microw b{display:block;line-height:1.3}
+  .heard{display:block;color:var(--mute);font-size:16px;min-height:1.5em}
+  .typed{display:flex;gap:8px}
+  .typed input{flex:1;min-height:54px;border:2px solid var(--line);border-radius:14px;padding:0 14px;font-size:18px;background:var(--bg)}
+  .typed input:focus{border-color:var(--ink);outline:none}
+  .typed button{flex:none;min-height:54px;border:0;border-radius:14px;padding:0 20px;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+  .msg{font-size:16px;margin:0;min-height:0}
+  .link{justify-self:start;border:0;background:none;padding:8px 0;min-height:44px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  </style>
+  <div class="say" id="say" hidden>
+    <div class="microw" id="micRow" hidden>
+      <button class="mic" id="mic" aria-label="Start listening"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 10.5a7 7 0 0 0 14 0M12 17.5V21M8.5 21h7"/></svg></button>
+      <div><b id="micLabel">Tap the mic and say the letter's name</b><span class="heard" id="heard"></span></div>
+    </div>
+    <div class="seg" id="langSeg" role="group" aria-label="Listen for" hidden>
+      <button data-lang="ar" aria-pressed="true">Arabic names</button><button data-lang="en" aria-pressed="false">English spelling</button>
+    </div>
+    <form class="typed" id="typedForm" autocomplete="off">
+      <input id="typed" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="alif, baa, jeem…" aria-label="Letter name">
+      <button type="submit">Check</button>
+    </form>
+    <p class="msg" id="sayMsg" aria-live="polite"></p>
+    <p class="hint" id="typedHint">On a phone, tap the box, then the microphone on your keyboard, and say the name.</p>
+    <button class="link" id="showOpts" type="button">Show the choices instead</button>
+  </div>
+
+  <style>
+  .fb{margin-top:16px;border-radius:18px;padding:12px 16px 14px;background:var(--soft);border:2px solid var(--line)}
+  .fb.ok{background:var(--oks);border-color:var(--ok)}
+  .fb.no{background:var(--nos);border-color:var(--no)}
+  .fb h2{margin:0 0 2px;font-size:22px;line-height:1.25}
+  .fb.ok h2{color:var(--ok)}.fb.no h2{color:var(--no)}
+  .fb p{margin:4px 0}
+  .fb [lang=ar]{font-weight:700;font-size:1.25em}
+  .strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 4px;direction:rtl}
+  .strip div{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;text-align:center;padding:0 2px 6px;direction:ltr}
+  .strip b{display:block;font:700 38px/1.6 var(--ar);direction:rtl;white-space:nowrap}
+  .strip b.many{font-size:21px;line-height:2.6}
+  .strip b i{font-style:normal;opacity:.35}
+  .strip small{display:block;font-size:13px;color:var(--mute);line-height:1.2}
+  .strip .iso b{color:var(--red)}
+  .strip .hl{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+  .posq{margin-top:12px}
+  .posq p{font-weight:700;margin:0 0 8px}
+  .posb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;direction:rtl}
+  .posb button{direction:ltr;min-height:62px;border:2px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;padding:4px 2px;line-height:1.15;font-weight:700;font-size:15px}
+  .posb button small{display:block;font:400 14px/1.4 var(--ar);color:var(--mute)}
+  .posb button:disabled{cursor:default}
+  .posb button.ok{border-color:var(--ok);background:var(--oks)}
+  .posb button.no{border-color:var(--no);background:var(--nos)}
+  @media(max-width:520px){.posb{grid-template-columns:repeat(2,minmax(0,1fr))}.posb button{min-height:56px;font-size:16px}}
+  </style>
+  <div class="fb" id="fb" hidden aria-live="polite"></div>
+  <button class="primary" id="next" hidden>Next</button>
+</section>
+
+<style>
+.set h1{font-size:clamp(30px,7vw,40px);line-height:1.05;margin:6px 0 10px}
+.set fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:14px 0}
+.set legend{float:left;width:100%;font-weight:700;padding:0 0 8px}
+.set legend+*{clear:both}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;direction:rtl}
+.chips button{min-height:52px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font:700 26px/1 var(--ar);cursor:pointer;padding:0}
+.chips button[aria-pressed=true]{border-color:var(--red);background:var(--red);color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tog{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}
+.tog input{width:24px;height:24px;flex:none;accent-color:var(--red)}
+.len{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:8px}
+.warn{color:var(--no);font-weight:700}
+#posSeg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:520px){#posSeg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="set" class="view set" hidden>
+  <h1>Settings</h1>
+  <fieldset><legend>Quiz</legend>
+    <div class="seg" id="modeSeg" role="group" aria-label="Quiz"><button data-v="name">Name the letter</button><button data-v="find">Find the shape</button></div>
+  </fieldset>
+  <fieldset id="ansSet"><legend>Answer by</legend>
+    <div class="seg" id="ansSeg" role="group" aria-label="Answer by"><button data-v="tap">Tapping</button><button data-v="say">Saying or typing</button></div>
+    <p class="hint" id="voiceNote" style="margin-top:8px"></p>
+  </fieldset>
+  <fieldset><legend>Letters</legend>
+    <div class="chips" id="chips"></div>
+    <div class="btns"><button class="ghost" id="allL">All</button><button class="ghost" id="noneL">None</button><button class="ghost" id="nonJ">Non-joining only</button></div>
+  </fieldset>
+  <fieldset><legend>Positions</legend>
+    <div class="seg" id="posSeg" role="group" aria-label="Positions"></div>
+  </fieldset>
+  <fieldset><legend>More</legend>
+    <label class="tog" id="askPosRow"><input type="checkbox" id="askPos"><span>Also ask where the shape sits in a word</span></label>
+    <label class="tog"><input type="checkbox" id="tricky"><span>Use look-alike letters as the wrong answers</span></label>
+    <label class="tog" id="extrasRow"><input type="checkbox" id="extras"><span>Include the extra end shapes (<span lang="ar">ة ى</span> and hamza seats)</span></label>
+    <div class="len">Questions per round <div class="seg" id="lenSeg" role="group" aria-label="Questions per round"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button></div></div>
+  </fieldset>
+  <p class="hint" id="poolInfo"></p>
+  <button class="primary" id="start">Start a new round</button>
+</section>
+
+<style>
+.done h1{font-size:clamp(40px,11vw,52px);line-height:1.05;margin:6px 0 6px}
+.done h1 span{color:var(--red)}
+.done h2{font-size:20px;margin:22px 0 8px}
+.done p{margin:4px 0}
+.miss{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.miss div{border:1.5px solid var(--line);border-radius:14px;padding:4px 12px;display:flex;align-items:center;gap:12px}
+.miss b{font:700 36px/1.6 var(--ar);white-space:nowrap}
+.miss span{font-size:15px;line-height:1.3}
+.miss small{color:var(--mute);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.row .primary{width:auto;flex:1 1 220px;margin:0}
+</style>
+<section id="done" class="view done" hidden>
+  <p class="count">Round finished</p>
+  <h1><span id="doneScore"></span> out of <span id="doneTotal"></span></h1>
+  <p id="doneMsg"></p>
+  <p class="hint" id="donePos"></p>
+  <h2 id="missHead">Shapes to practise</h2>
+  <div class="miss" id="missList"></div>
+  <div class="row"><button class="primary" id="redo">Practise these</button><button class="ghost" id="again">New round</button><button class="ghost" id="doneSet">Settings</button></div>
+</section>
+
+<style>
+.chart{max-width:820px}
+.chart h1{font-size:clamp(30px,7.5vw,46px);line-height:1.05;margin:6px 0 6px}
+.chart>p{margin:6px 0}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0;direction:rtl}
+.keys div{direction:ltr;background:var(--soft);border-radius:14px;padding:2px 8px 10px;text-align:center;font-size:14px;line-height:1.3}
+.keys b{display:block;font:700 clamp(34px,10vw,52px)/1.6 var(--ar);white-space:nowrap}
+.keys div:first-child b{color:var(--red)}
+.keys strong{display:block;font-size:15px}
+.tw{overflow-x:auto;margin-top:10px}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;direction:rtl;border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+.tbl th{padding:0;background:var(--soft);border-bottom:1.5px solid var(--line)}
+.tbl th button{width:100%;min-height:58px;border:0;background:none;cursor:pointer;padding:6px 2px;line-height:1.2}
+.tbl th button span{display:block;font:700 15px/1.4 var(--ar);color:var(--red)}
+.tbl th button small{display:block;font-size:13px;color:var(--mute)}
+.tbl td{text-align:center;padding:0 2px;border-bottom:1px solid var(--line);border-inline-start:1px dashed var(--line)}
+.tbl td:first-child{border-inline-start:0}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td b{display:inline-block;font:700 clamp(28px,8vw,40px)/1.65 var(--ar);white-space:nowrap;border-radius:8px;padding:0 4px}
+.tbl td b.many{font-size:clamp(19px,5vw,28px);line-height:2.35}
+.tbl td:first-child b{color:var(--red)}
+.tbl td small{display:block;font-size:13px;color:var(--mute);line-height:1;margin-top:-8px;padding-bottom:8px}
+.tbl tr.nj td{background:var(--soft)}
+.tbl td.cover{cursor:pointer}
+.tbl td.cover b{color:transparent!important;background:var(--line)}
+.tbl th.cover button span,.tbl th.cover button small{text-decoration:line-through}
+.legend{display:flex;align-items:flex-start;gap:10px;font-size:15px;margin:12px 0 0}
+.legend i{flex:none;width:22px;height:22px;border-radius:6px;background:var(--soft);border:1.5px solid var(--line);margin-top:1px}
+</style>
+<section id="chart" class="view chart" hidden>
+  <h1>How each letter changes shape</h1>
+  <p>Arabic runs right to left, so a word begins on the right. The little line on a shape shows which side it joins.</p>
+  <div class="keys">
+    <div><b lang="ar">ب</b><strong>Isolated</strong>no lines, on its own</div>
+    <div><b lang="ar">بـ</b><strong>Beginning</strong>line on the left joins the next letter</div>
+    <div><b lang="ar">ـبـ</b><strong>Middle</strong>lines on both sides</div>
+    <div><b lang="ar">ـب</b><strong>End</strong>line on the right joins the letter before</div>
+  </div>
+  <p class="hint">Tap a column heading to cover it, then tap each cell to check yourself. <button class="link" id="uncover" type="button" style="padding:0;min-height:0">Show all</button></p>
+  <div class="tw"><table class="tbl" id="tbl"></table></div>
+  <p class="legend"><i></i><span>Shaded rows never join the letter after them (<span lang="ar">ا د ذ ر ز و لا</span>), so their beginning shape looks the same as on their own, and their middle shape the same as their end.</span></p>
+  <p class="hint" style="margin-top:12px">Shapes and order follow the <span lang="ar">رسم الحرف في الكلمة</span> page of Qāʿidat al-Iḥsān.</p>
+</section>
+
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const T = 'ـ';
+const POS = ['iso','ini','med','fin'];
+const PN = {iso:'Isolated', ini:'Beginning', med:'Middle', fin:'End'};
+const PA = {iso:'منفردا', ini:'أول الكلمة', med:'وسط الكلمة', fin:'آخر الكلمة'};
+const WH = {iso:'on its own', ini:'at the beginning', med:'in the middle', fin:'at the end'};
+
+// Book order. kind: j = joins both sides, n = never joins the next letter, x = hamza
+const RAW = [
+ ['alif','ا','Alif','n'],['baa','ب','Baa','j'],['taa','ت','Taa','j'],['thaa','ث','Thaa','j'],
+ ['jeem','ج','Jeem','j'],['hhaa','ح','Ḥaa','j'],['khaa','خ','Khaa','j'],['daal','د','Daal','n'],
+ ['dhaal','ذ','Dhaal','n'],['raa','ر','Raa','n'],['zaay','ز','Zaay','n'],['seen','س','Seen','j'],
+ ['sheen','ش','Sheen','j'],['saad','ص','Ṣaad','j'],['daad','ض','Ḍaad','j'],['ttaa','ط','Ṭaa','j'],
+ ['zzaa','ظ','Ẓaa','j'],['ayn','ع','ʿAyn','j'],['ghayn','غ','Ghayn','j'],['faa','ف','Faa','j'],
+ ['qaaf','ق','Qaaf','j'],['kaaf','ك','Kaaf','j'],['laam','ل','Laam','j'],['meem','م','Meem','j'],
+ ['noon','ن','Noon','j'],['waaw','و','Waaw','n'],['haa','ه','Haa','j'],['lamalif','لا','Laam alif','n'],
+ ['hamza','ء','Hamza','x'],['yaa','ي','Yaa','j']
+];
+// Cells exactly as printed where the book shows more than the standard shape (end column read right to left)
+const BOOK = {
+ alif:{fin:['ا',T+'ا','ى']},
+ taa:{fin:[T+'ت',T+'ة','ة']},
+ haa:{fin:[T+'ه','ه']},
+ hamza:{iso:['ء'], ini:['أ'], med:[T+'ئ'+T], fin:['ء',T+'أ',T+'ؤ',T+'ئ']},
+ yaa:{fin:[T+'ي','ي']}
+};
+const L = RAW.map(([id,ch,name,kind]) => {
+  const core = kind==='x' ? {iso:'ء', ini:'أ', med:T+'ئ'+T, fin:'ء'}
+    : kind==='n' ? {iso:ch, ini:ch, med:T+ch, fin:T+ch}
+    : {iso:ch, ini:ch+T, med:T+ch+T, fin:T+ch};
+  const cells = {};
+  for (const p of POS) cells[p] = (BOOK[id] && BOOK[id][p]) || [core[p]];
+  return {id, ch, name, kind, core, cells};
+});
+const BY = Object.fromEntries(L.map(l => [l.id, l]));
+const isExtra = (l, g) => !POS.some(p => l.core[p] === g);
+const NOTE = {
+ 'ى':'Alif maqsura: an alif at the end of a word, written like a yaa with no dots.',
+ 'ة':'Taa marbuta: a taa that only comes at the end of a word.',
+ [T+'ة']:'Taa marbuta: a taa that only comes at the end of a word.',
+ 'أ':'At the start of a word, hamza sits on an alif.',
+ [T+'أ']:'Here the hamza sits on an alif.',
+ [T+'ؤ']:'Here the hamza sits on a waaw.',
+ [T+'ئ']:'Here the hamza sits on a yaa shape with no dots.',
+ [T+'ئ'+T]:'In the middle of a word, hamza often sits on a tooth with no dots.',
+ 'لا':'Laam and alif join into one shape.',
+ [T+'لا']:'Laam and alif join into one shape.'
+};
+// letters that would be half-right for a shape, so never offered as wrong answers for it
+const AVOID = {'ى':['yaa'],'ة':['haa'],[T+'ة']:['haa'],'أ':['alif'],[T+'أ']:['alif'],[T+'ؤ']:['waaw'],[T+'ئ']:['yaa'],[T+'ئ'+T]:['yaa'],'لا':['laam','alif'],[T+'لا']:['laam','alif']};
+const FAM = [['baa','taa','thaa','noon','yaa'],['jeem','hhaa','khaa'],['daal','dhaal'],['raa','zaay'],['seen','sheen'],['saad','daad'],['ttaa','zzaa'],['ayn','ghayn'],['faa','qaaf'],['kaaf','laam']];
+// names that differ only in a heavy sound: accepted for each other when spoken or typed
+const PAIR = {taa:'ttaa', ttaa:'taa', hhaa:'haa', haa:'hhaa', kaaf:'qaaf', qaaf:'kaaf'};
+
+// ---------- answer matching (Arabic script and English spellings) ----------
+const AR = {
+ alif:['ألف','الف','أليف','اليف','ا','الاف'], baa:['باء','با','ب','باه'], taa:['تاء','تا','ت','تاه'],
+ thaa:['ثاء','ثا','ث','ثاه'], jeem:['جيم','ج','جم','جيمه'], hhaa:['حاء','حا','ح','حاه'],
+ khaa:['خاء','خا','خ','خاه'], daal:['دال','دل','د'], dhaal:['ذال','ذل','ذ','زال'],
+ raa:['راء','را','ر','راه'], zaay:['زاي','زاى','زي','زين','ز'], seen:['سين','س','سن'],
+ sheen:['شين','ش','شن'], saad:['صاد','ص','صد','ساد'], daad:['ضاد','ض','ضد','داد','ظاد'],
+ ttaa:['طاء','طا','ط','طاه','طه'], zzaa:['ظاء','ظا','ظ','ظاه','زا','ذا'], ayn:['عين','ع','اين','عن'],
+ ghayn:['غين','غ','غن','قين'], faa:['فاء','فا','ف','فاه'], qaaf:['قاف','ق','قف'],
+ kaaf:['كاف','ك','كف'], laam:['لام','ل','لم'], meem:['ميم','م','مم'], noon:['نون','ن'],
+ waaw:['واو','و'], haa:['هاء','ها','ه','هاه','هه'], lamalif:['لام ألف','لام الف','لام أليف','لا'],
+ hamza:['همزة','همزه','همز','حمزة','حمزه'], yaa:['ياء','يا','ي','ياه']
+};
+const EN = {
+ alif:['alif','alef','aleph','aliph','elif','aleef','a leaf','olive'], baa:['baa','ba','bah','bar','baah','barr'],
+ taa:['taa','ta','tah','tar','taah'], thaa:['thaa','tha','thah','thar'],
+ jeem:['jeem','jim','gym','jean','geem','gem','jeam','jeme','gene'], hhaa:['haa','ha','hah','haah','har','7aa','7a'],
+ khaa:['khaa','kha','khah','car','kar','ka','5aa','5a','xaa'], daal:['daal','dal','dahl','doll','dall','dial'],
+ dhaal:['dhaal','dhal','thaal','thal','zaal','zal','the all','that all','thall'], raa:['raa','ra','rah','rar','raah'],
+ zaay:['zaay','zay','zai','zayn','zain','zane','zeyn'], seen:['seen','sin','scene','seene','sean'],
+ sheen:['sheen','shin','sheene','sheena'], saad:['saad','sad','swad','sod','saud','sard'],
+ daad:['daad','dad','dhad','dod','dard','dhaad'], ttaa:['taa','ta','tah','tar','6aa','6a'],
+ zzaa:['zaa','za','zah','dhaa','dha','zha','zhaa','dhah'], ayn:['ayn','ain','ein','aine','eye in','i n','3ayn','3ain','ayin'],
+ ghayn:['ghayn','ghain','gain','gane','ghane','ghayin'], faa:['faa','fa','fah','far','farr'],
+ qaaf:['qaaf','qaf','kaaf','kaf','calf','cuff','cough','carf','caf'], kaaf:['kaaf','kaf','calf','cuff','carf','caf','kaff','kaph'],
+ laam:['laam','lam','lamb','lum','larm','lahm'], meem:['meem','mim','meme','mean','meam'],
+ noon:['noon','nun','none','noun','nune'], waaw:['waaw','waw','wow','vow','wau','wah','wa'],
+ haa:['haa','ha','hah','haah'], lamalif:['laam alif','lam alif','lam aleph','lam alef','lamb aleph','lamb alif','lamalif','lam elif','la','laa'],
+ hamza:['hamza','hamzah','hamsa','humza','hamzaa'], yaa:['yaa','ya','yah','yeah','yar','yaah']
+};
+const FILL_AR = new Set(['هذا','هذه','هاذا','هذي','هي','هو','حرف','الحرف','انه','اسمه','اسم','هاد','هادا','ده','دي','حرفه','يعني']);
+const FILL_EN = new Set(['it','its','is','thats','that','this','the','letter','a','an','um','uh','er','erm','i','think','called','oh','ok','okay','so','and','my','answer']);
+const normAr = s => s.replace(/[ً-ٰٟـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ء/g,'').replace(/[^ء-ي ]+/g,' ').replace(/\s+/g,' ').trim();
+const normEn = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[ʿʾ'’`]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+const mk = (src, norm) => { const m = new Map(); for (const [id, list] of Object.entries(src)) for (const a of list) { const k = norm(a); if (!k) continue; if (!m.has(k)) m.set(k, []); if (!m.get(k).includes(id)) m.get(k).push(id); } return m; };
+const ARM = mk(AR, normAr), ENM = mk(EN, normEn);
+const NEAR = ['تط','دض','سص','ذزظ','حه','كق','اع'];
+const sub = (a, b, ar) => a === b ? 0 : (ar && NEAR.some(g => g.includes(a) && g.includes(b))) ? .5 : 1;
+function dist(a, b, ar) {
+  let prev = Array.from({length: b.length + 1}, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + sub(a[i-1], b[j-1], ar));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+const samePair = ids => ids.length < 2 || ids.every(id => id === ids[0] || PAIR[ids[0]] === id);
+function match(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return null;
+  if (/^[\sء]+$/.test(s)) return {ids:['hamza']};
+  const ar = /[؀-ۿ]/.test(s);
+  const n = ar ? normAr(s) : normEn(s);
+  if (!n) return null;
+  const toks = n.split(' '), M = ar ? ARM : ENM, F = ar ? FILL_AR : FILL_EN;
+  let found = null;
+  for (let i = 0; i < toks.length; i++) {
+    for (let len = Math.min(3, toks.length - i); len >= 1; len--) {
+      const part = toks.slice(i, i + len);
+      let ids = M.get(part.join(' ')) || (len > 1 && M.get(part.join('')));
+      if (!ids && ar && len === 1 && part[0].startsWith('ال') && part[0].length > 3) ids = M.get(part[0].slice(2));
+      if (ids) { found = {ids:[...ids]}; i += len - 1; break; }
+    }
+  }
+  if (found) return found;
+  let best = null, bd = 9;
+  for (const tk of toks) {
+    if (F.has(tk)) continue;
+    const cands = [tk];
+    if (ar && tk.startsWith('ال') && tk.length > 3) cands.push(tk.slice(2));
+    for (const c of cands) for (const [a, ids] of M) {
+      if (a.length < (ar ? 3 : 4) || a.includes(' ') || Math.abs(a.length - c.length) > 1) continue;
+      const d = dist(c, a, ar);
+      if (d < bd) { bd = d; best = {ids:[...ids]}; }
+      else if (d === bd && best) for (const id of ids) if (!best.ids.includes(id)) best.ids.push(id);
+    }
+  }
+  return bd <= 1 && best && samePair(best.ids) ? best : null;
+}
+
+// ---------- settings and saved progress ----------
+const KEY = 'letter-shapes-v1';
+const DEF = {mode:'name', ans:'tap', lang:'ar', letters:L.map(l => l.id), pos:[...POS], askPos:false, tricky:false, extras:false, len:10};
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+let S = Object.assign({}, DEF, saved.s || {});
+S.letters = (Array.isArray(S.letters) ? S.letters : DEF.letters).filter(id => BY[id]);
+S.pos = (Array.isArray(S.pos) ? S.pos : DEF.pos).filter(p => POS.includes(p));
+if (!S.pos.length) S.pos = [...POS];
+if (![10,20,30].includes(S.len)) S.len = 10;
+let miss = (saved.m && typeof saved.m === 'object') ? saved.m : {};
+function save() { try { localStorage.setItem(KEY, JSON.stringify({s:S, m:miss})); } catch (e) {} }
+
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const arSpan = g => `<span lang="ar" dir="rtl">${esc(g)}</span>`;
+// extra end shapes count only if the round was started with them switched on
+const ext = () => (G && G.settings) ? !!G.settings.extras : !!S.extras;
+const validPos = (l, g) => POS.filter(p => (ext() ? l.cells[p] : [l.core[p]]).includes(g));
+function whereText(ps) {
+  const w = ps.map(p => WH[p]);
+  const s = w.length <= 2 ? w.join(' or ') : w.slice(0, -1).join(', ') + ' or ' + w[w.length - 1];
+  return s + (ps.every(p => p === 'iso') ? '' : ' of a word');
+}
+function why(l, g, ps) {
+  const b = g.startsWith(T), a = g.endsWith(T);
+  let s = b && a ? 'It has joining lines on both sides.' : a ? 'The line on its left joins it to the letter after.' : b ? 'The line on its right joins it to the letter before.' : 'It has no joining lines.';
+  if (l.kind === 'n') {
+    if (ps.includes('iso') && ps.includes('ini')) s += ` ${l.name} never joins the letter after it, so at the beginning it looks the same as on its own.`;
+    else if (ps.includes('med') && ps.includes('fin')) s += ` ${l.name} never joins the letter after it, so in the middle it looks the same as at the end.`;
+  }
+  return s;
+}
+
+// ---------- rounds ----------
+function buildPool(st = S) {
+  const letters = st.letters.length ? st.letters.map(id => BY[id]) : [];
+  if (st.mode === 'find') return letters.flatMap(l => st.pos.map(p => ({k:'F|' + l.id + '|' + p, id:l.id, p, g:l.core[p], mode:'find'})));
+  const m = new Map();
+  for (const l of letters) for (const p of st.pos) for (const g of (st.extras ? l.cells[p] : [l.core[p]])) {
+    if (!st.extras && isExtra(l, g)) continue;
+    const k = l.id + '|' + g;
+    if (!m.has(k)) m.set(k, {k, id:l.id, g, mode:'name'});
+  }
+  return [...m.values()];
+}
+function makeRound(pool, n) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const last = out[out.length - 1];
+    let src = pool.filter(x => !out.some(o => o.k === x.k));
+    const other = src.filter(x => !last || x.id !== last.id);
+    if (other.length) src = other;
+    if (!src.length) src = pool.filter(x => !last || (x.k !== last.k && (pool.length < 3 || x.id !== last.id)));
+    if (!src.length) src = pool;
+    const w = src.map(x => 1 + 2 * Math.min(4, miss[x.k] || 0));
+    let r = Math.random() * w.reduce((a, b) => a + b, 0), pick = src[0];
+    for (let j = 0; j < src.length; j++) { r -= w[j]; if (r <= 0) { pick = src[j]; break; } }
+    out.push({...pick});
+  }
+  return out;
+}
+function distractors(q, n) {
+  const avoid = new Set([q.id, ...(AVOID[q.g] || [])]);
+  const fam = (FAM.find(f => f.includes(q.id)) || []).filter(id => !avoid.has(id));
+  const sel = S.letters.filter(id => !avoid.has(id)), all = L.map(l => l.id).filter(id => !avoid.has(id));
+  const out = [];
+  for (const tier of (S.tricky ? [fam, sel, all] : [sel, all])) for (const id of shuffle(tier)) if (out.length < n && !out.includes(id)) out.push(id);
+  return out;
+}
+function findOptions(q) {
+  const t = BY[q.id], used = new Set([q.g]), out = [{id:q.id, g:q.g}];
+  const same = shuffle(POS.filter(p => p !== q.p).map(p => t.core[p]).filter(g => !used.has(g)));
+  if (same.length) { out.push({id:q.id, g:same[0]}); used.add(same[0]); }
+  const fam = (FAM.find(f => f.includes(q.id)) || []).filter(id => id !== q.id);
+  const sel = S.letters.filter(id => id !== q.id), all = L.map(l => l.id).filter(id => id !== q.id);
+  for (const tier of (S.tricky ? [fam, sel, all] : [sel, all])) for (const id of shuffle(tier)) {
+    const g = BY[id].core[q.p];
+    if (out.length < 4 && !used.has(g)) { out.push({id, g}); used.add(g); }
+  }
+  return shuffle(out);
+}
+
+let G = null, qv = 'play';
+const cur = () => G && G.items[G.i];
+function startRound(pool, n) {
+  pool = pool || buildPool();
+  if (!pool.length) { paintSet(); showQ('set'); return; }
+  stopListening();
+  const items = makeRound(pool, n || S.len);
+  for (const q of items) q.opts = q.mode === 'name' ? shuffle([q.id, ...distractors(q, 3)]) : findOptions(q);
+  G = {items, i:0, right:0, posRight:0, posAsked:0, missed:[], done:false,
+       settings:{ans:S.ans, askPos:S.askPos, extras:S.extras && items.some(q => q.mode === 'name')}};
+  showQ('play');
+  paintQ();
+}
+
+// ---------- question screen ----------
+const opts = $('#opts'), fb = $('#fb'), next = $('#next'), say = $('#say');
+function paintQ() {
+  const q = cur();
+  if (!q) return;
+  const n = G.items.length;
+  $('#count').textContent = `${G.i + 1} of ${n}`;
+  $('#score').textContent = `${G.right} right`;
+  $('#progFill').style.width = (G.i / n * 100) + '%';
+  const card = $('#card');
+  if (q.mode === 'name') {
+    if (!q.opts) q.opts = shuffle([q.id, ...distractors(q, 3)]);
+    $('#askEn').textContent = 'Which letter is this?';
+    $('#askAr').textContent = 'ما هذا الحرف؟';
+    card.innerHTML = `<span class="glyph" id="glyph" lang="ar" dir="rtl" aria-label="Letter shape">${esc(q.g)}</span>`;
+    opts.innerHTML = q.opts.map((id, i) => `<button class="opt" data-i="${i}"><b lang="ar">${esc(BY[id].ch)}</b><span>${esc(BY[id].name)}</span></button>`).join('');
+  } else {
+    if (!q.opts) q.opts = findOptions(q);
+    const t = BY[q.id];
+    $('#askEn').textContent = 'Find this shape';
+    $('#askAr').textContent = 'أين هذا الحرف؟';
+    card.innerHTML = `<div class="target"><b lang="ar">${esc(t.ch)}</b><span>${esc(t.name)}</span><em>${esc(whereText([q.p]))}</em><small lang="ar">${esc(PA[q.p])}</small></div>`;
+    opts.innerHTML = q.opts.map((o, i) => `<button class="opt shape" data-i="${i}" aria-label="Option ${i + 1}"><b lang="ar">${esc(o.g)}</b></button>`).join('');
+  }
+  const sayMode = q.mode === 'name' && G.settings.ans === 'say' && !q.showOpts && q.picked == null;
+  say.hidden = !sayMode;
+  opts.hidden = sayMode;
+  $('#typed').value = '';
+  $('#heard').textContent = '';
+  sayMsg('');
+  fb.hidden = true; fb.innerHTML = ''; next.hidden = true;
+  if (q.picked != null) paintAnswered(false);
+}
+function sayMsg(t) { $('#sayMsg').textContent = t; }
+
+opts.addEventListener('click', e => {
+  const b = e.target.closest('.opt');
+  const q = cur();
+  if (!b || b.disabled || !q || q.picked != null) return;
+  const i = +b.dataset.i;
+  if (q.mode === 'name') answer(q.opts[i], 'tap'); else answer(i, 'tap');
+});
+
+function answer(v, how, heard, tip) {
+  const q = cur();
+  if (!q || q.picked != null) return;
+  stopListening();
+  q.picked = v; q.how = how; q.heard = heard || ''; q.tip = tip || '';
+  q.ok = q.mode === 'name' ? v === q.id : q.opts[v].g === q.g;
+  if (q.ok) { G.right++; miss[q.k] = Math.max(0, (miss[q.k] || 0) - 1); }
+  else { miss[q.k] = (miss[q.k] || 0) + 1; if (!G.missed.includes(q.k)) G.missed.push(q.k); }
+  save();
+  $('#typed').blur();
+  paintAnswered(true);
+}
+function answerPos(p) {
+  const q = cur();
+  if (!q || q.pp) return;
+  q.pp = p; q.pok = validPos(BY[q.id], q.g).includes(p);
+  G.posAsked++;
+  if (q.pok) G.posRight++;
+  else { miss[q.k] = (miss[q.k] || 0) + 1; if (!G.missed.includes(q.k)) G.missed.push(q.k); }
+  save();
+  paintAnswered(true);
+}
+
+function strip(l, g, show) {
+  const ps = validPos(l, g);
+  return `<div class="strip">${POS.map(p => {
+    const gs = ext() ? l.cells[p] : [l.core[p]];
+    const hl = show && ps.includes(p);
+    const inner = gs.map(x => hl && gs.length > 1 && x !== g ? `<i>${esc(x)}</i>` : esc(x)).join(' ');
+    return `<div class="${p}${hl ? ' hl' : ''}"><b lang="ar"${gs.length > 1 ? ' class="many"' : ''}>${inner}</b><small>${PN[p]}</small></div>`;
+  }).join('')}</div>`;
+}
+function paintAnswered(scroll) {
+  const q = cur(), t = BY[q.id];
+  say.hidden = true; opts.hidden = false;
+  [...opts.children].forEach((b, i) => {
+    b.disabled = true;
+    const right = q.mode === 'name' ? q.opts[i] === q.id : q.opts[i].g === q.g;
+    const chosen = q.picked === (q.mode === 'name' ? q.opts[i] : i);
+    b.classList.toggle('ok', right);
+    b.classList.toggle('no', chosen && !right);
+  });
+  const askPos = q.mode === 'name' && G.settings.askPos;
+  const reveal = !askPos || q.pp;
+  const ps = validPos(t, q.g);
+  let h = '';
+  if (q.mode === 'name') {
+    const p = BY[q.picked];
+    h += q.ok ? `<h2>Yes, that's ${esc(t.name)} ${arSpan(t.ch)}</h2>` : `<h2>Not quite. This is ${esc(t.name)} ${arSpan(t.ch)}</h2>`;
+    if (q.ok && q.tip) h += `<p>${esc(q.tip)}</p>`;
+    if (!q.ok && q.how === 'tap') h += `<p>You chose ${esc(p.name)} ${arSpan(p.ch)}.</p>`;
+    if (!q.ok && q.how !== 'tap') h += `<p>${q.how === 'typed' ? 'You typed' : 'I heard'} “${esc(q.heard)}”, which is ${esc(p.name)} ${arSpan(p.ch)}.</p>`;
+  } else {
+    const o = q.opts[q.picked], pl = BY[o.id];
+    h += q.ok ? `<h2>Yes, that's it</h2>` : `<h2>Not quite</h2>`;
+    h += `<p>${esc(t.name)} ${esc(whereText([q.p]))} looks like ${arSpan(q.g)}.</p>`;
+    if (!q.ok) h += `<p>You picked ${arSpan(o.g)}, which is ${esc(pl.name)} ${esc(whereText(validPos(pl, o.g)))}.</p>`;
+  }
+  if (askPos) {
+    h += `<div class="posq"><p>Where does ${arSpan(q.g)} sit in a word?</p><div class="posb">${POS.map(p => {
+      const cls = q.pp ? (ps.includes(p) ? 'ok' : (q.pp === p ? 'no' : '')) : '';
+      return `<button data-p="${p}" class="${cls}"${q.pp ? ' disabled' : ''}>${PN[p]}<small lang="ar">${PA[p]}</small></button>`;
+    }).join('')}</div></div>`;
+    if (q.pp) h += `<p><b>${q.pok ? 'Right.' : 'Not quite.'}</b> This shape is used ${esc(whereText(ps))}.</p>`;
+  }
+  if (reveal) {
+    if (q.mode === 'name' && !askPos) h += `<p>${arSpan(q.g)} is ${esc(t.name)} ${esc(whereText(ps))}.</p>`;
+    h += `<p>${esc(why(t, q.g, ps))}${NOTE[q.g] ? ' ' + esc(NOTE[q.g]) : ''}</p>`;
+    h += strip(t, q.g, true);
+  }
+  fb.className = 'fb ' + (q.ok ? 'ok' : 'no');
+  fb.innerHTML = h;
+  fb.hidden = false;
+  next.hidden = !reveal;
+  next.textContent = G.i + 1 >= G.items.length ? 'See results' : 'Next';
+  const pb = fb.querySelector('.posb');
+  if (pb) pb.onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) answerPos(b.dataset.p); };
+  if (scroll) {
+    const target = reveal ? next : fb.querySelector('.posq');
+    target.scrollIntoView({block:'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    if (reveal) next.focus({preventScroll:true});
+  }
+}
+next.onclick = () => {
+  if (!G) return;
+  G.i++;
+  if (G.i >= G.items.length) finish();
+  else { paintQ(); window.scrollTo(0, 0); }
+};
+$('#showOpts').onclick = () => { const q = cur(); if (!q) return; q.showOpts = true; stopListening(); say.hidden = true; opts.hidden = false; };
+$('#typedForm').addEventListener('submit', e => { e.preventDefault(); const v = $('#typed').value; if (v.trim()) hear([v], true, 'typed'); });
+
+function grade(m) {
+  const q = cur();
+  if (!m) return null;
+  if (m.ids.includes(q.id)) return {id:q.id};
+  if (PAIR[q.id] && m.ids.includes(PAIR[q.id])) {
+    const o = BY[PAIR[q.id]], t = BY[q.id];
+    return {id:q.id, tip:`Counted as right: it sounded like ${o.name} (${o.ch}). ${t.name} (${t.ch}) is the ${['ttaa','hhaa','qaaf'].includes(t.id) ? 'heavier' : 'lighter'} sound.`};
+  }
+  return {id:m.ids[0]};
+}
+function hear(alts, final, how) {
+  const q = cur();
+  if (!q || q.picked != null || q.mode !== 'name') return;
+  const list = alts.map(a => String(a || '').trim()).filter(Boolean);
+  if (!list.length) return;
+  if (how !== 'typed') $('#heard').textContent = '“' + list[0] + '”';
+  let wrong = null;
+  for (const a of list) {
+    const g = grade(match(a));
+    if (g && g.id === q.id) { answer(q.id, how, a, g.tip); return; }
+    if (g && !wrong) wrong = {id:g.id, a};
+  }
+  if (!final) return;
+  if (wrong) { answer(wrong.id, how, wrong.a); return; }
+  sayMsg(how === 'typed' ? `I couldn't match “${list[0]}” to a letter name. Try spellings like alif, baa or jeem.` : `I heard “${list[0]}” but not a letter name. Try again and say just the name.`);
+}
+
+// ---------- voice: Claude dictation in the artifact, the browser's own speech recognition when self-hosted ----------
+let VK = null, dict = null, SR = null, rec = null, timer = 0, startId = 0, endedFor = -1;
+const mic = $('#mic');
+function micUI(state) {
+  const on = state === 'listening' || state === 'starting';
+  mic.classList.toggle('on', on);
+  mic.setAttribute('aria-label', on ? 'Stop listening' : 'Start listening');
+  $('#micLabel').textContent = state === 'starting' ? 'Getting the mic ready…' : state === 'listening' ? 'Listening… say the name' : "Tap the mic and say the letter's name";
+}
+function paintLang() { for (const b of $('#langSeg').children) b.setAttribute('aria-pressed', String(b.dataset.lang === S.lang)); }
+function paintVoice() {
+  $('#micRow').hidden = !VK;
+  $('#langSeg').hidden = !VK;
+  $('#typedHint').textContent = VK ? "Or type the name. On a phone, your keyboard's microphone works in the box too." : 'On a phone, tap the box, then the microphone on your keyboard, and say the name.';
+  $('#voiceNote').textContent = VK ? 'Say the name with the mic, or type it.' : "Type the name. On a phone, tap the answer box and use your keyboard's microphone to say it.";
+  paintLang();
+}
+function stopListening() {
+  clearTimeout(timer);
+  if (dict) { try { if (dict.active()) dict.stop().catch(() => {}); } catch (e) {} }
+  if (rec) { try { rec.abort(); } catch (e) {} rec = null; micUI('idle'); }
+}
+function voiceEnd(r) {
+  if (r === 'unavailable') {
+    if (S.lang === 'ar') { S.lang = 'en'; save(); paintLang(); sayMsg("Arabic listening isn't offered here, so I've switched to English spelling. Tap the mic again."); }
+    else { VK = null; paintVoice(); sayMsg("Voice isn't available here, so type the name instead."); }
+  } else if (r === 'not_granted') { VK = null; paintVoice(); sayMsg('The microphone is switched off for this page, so type the name instead.'); }
+  else if (r === 'rate_limited') sayMsg('The microphone is busy. Try again in a moment.');
+  else if (r === 'dismissed') sayMsg("Tap the mic when you're ready.");
+  else if (r === 'upstream_error' || r === 'invalid_argument') sayMsg('The microphone had a problem. Try again.');
+}
+function onDictState({state, reason}) {
+  micUI(state);
+  if (state === 'listening') {
+    clearTimeout(timer);
+    timer = setTimeout(() => { const q = cur(); if (q && q.picked == null && dict.active()) { dict.stop().catch(() => {}); sayMsg("I didn't catch a letter name. Tap the mic to try again."); } }, 10000);
+  }
+  if (state === 'idle') { clearTimeout(timer); if (reason && endedFor !== startId) { endedFor = startId; voiceEnd(reason); } }
+}
+function webStart() {
+  if (rec) { try { rec.stop(); } catch (e) {} return; }
+  let r;
+  try { r = new SR(); } catch (e) { VK = null; paintVoice(); return; }
+  rec = r;
+  r.lang = S.lang === 'ar' ? 'ar-SA' : 'en-GB';
+  r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
+  r.onstart = () => micUI('listening');
+  r.onresult = e => { const res = e.results[e.results.length - 1]; hear(Array.from({length: res.length}, (_, i) => res[i].transcript), res.isFinal, 'voice'); };
+  r.onerror = e => {
+    const c = e.error;
+    if (c === 'not-allowed' || c === 'service-not-allowed') { VK = null; paintVoice(); sayMsg('Microphone access is blocked, so type the name instead.'); }
+    else if (c === 'no-speech') sayMsg("I didn't hear anything. Tap the mic and say the name.");
+    else if (c === 'network') sayMsg('Voice needs an internet connection.');
+    else if (c === 'language-not-supported' && S.lang === 'ar') { S.lang = 'en'; save(); paintLang(); sayMsg("Arabic isn't supported in this browser, so I've switched to English spelling. Tap the mic again."); }
+    else if (c !== 'aborted') sayMsg('The microphone had a problem. Try again.');
+  };
+  r.onend = () => { if (rec === r) rec = null; micUI('idle'); };
+  micUI('starting');
+  try { r.start(); } catch (e) { rec = null; micUI('idle'); sayMsg('The microphone could not start. Try again.'); }
+}
+mic.addEventListener('click', () => {
+  const q = cur();
+  if (!q || q.picked != null) return;
+  if (VK === 'claude') {
+    if (dict.active()) { dict.stop().catch(() => {}); return; }
+    sayMsg(''); $('#heard').textContent = '';
+    const id = ++startId;
+    dict.start(S.lang === 'ar' ? {language:'ar'} : undefined).catch(err => {
+      const c = (err && err.code) || 'upstream_error';
+      if (c === 'stopped') return;
+      setTimeout(() => { if (endedFor !== id) { endedFor = id; voiceEnd(c === 'no_gesture' ? 'dismissed' : c); } }, 60);
+    });
+  } else if (VK === 'web') { sayMsg(''); $('#heard').textContent = ''; webStart(); }
+});
+$('#langSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; stopListening(); S.lang = b.dataset.lang; save(); paintLang(); });
+async function initVoice() {
+  if (window.claude && typeof window.claude.use === 'function') {
+    try { dict = await window.claude.use('dictation'); } catch (e) { dict = null; }
+    if (dict) {
+      VK = 'claude';
+      dict.onState(onDictState);
+      dict.onPartial(e => hear([e.text], false, 'voice'));
+      dict.onFinal(e => hear([e.text], true, 'voice'));
+    }
+  } else {
+    SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let ok = !!SR;
+    try { const fp = document.permissionsPolicy || document.featurePolicy; if (ok && fp && fp.allowsFeature && !fp.allowsFeature('microphone')) ok = false; } catch (e) {}
+    if (ok) VK = 'web';
+  }
+  paintVoice();
+}
+
+// ---------- results ----------
+function finish() {
+  G.done = true;
+  stopListening();
+  const n = G.items.length, pct = G.right / n;
+  $('#doneScore').textContent = G.right;
+  $('#doneTotal').textContent = n;
+  $('#doneMsg').textContent = pct >= .9 ? 'Excellent, mā shāʾ Allāh.' : pct >= .7 ? 'Good work. Go over the shapes below, then try again.' : 'Keep going. Practise the shapes below and try another round.';
+  $('#donePos').textContent = G.posAsked ? `Positions: ${G.posRight} out of ${G.posAsked} right.` : '';
+  const ks = G.missed;
+  $('#missHead').textContent = ks.length ? 'Shapes to practise' : 'No shapes missed this round';
+  $('#missList').innerHTML = ks.map(k => {
+    const it = G.items.find(x => x.k === k), t = BY[it.id];
+    const ps = it.mode === 'name' ? validPos(t, it.g) : [it.p];
+    return `<div><b lang="ar">${esc(it.g)}</b><span>${esc(t.name)} <span lang="ar">${esc(t.ch)}</span><br><small>${esc(ps.map(p => PN[p]).join(' or '))}</small></span></div>`;
+  }).join('');
+  $('#redo').hidden = !ks.length;
+  $('#progFill').style.width = '100%';
+  showQ('done');
+}
+$('#redo').onclick = () => {
+  if (!G) return;
+  const pool = G.missed.map(k => { const it = G.items.find(x => x.k === k); return {k:it.k, id:it.id, g:it.g, p:it.p, mode:it.mode}; });
+  startRound(pool, Math.min(20, Math.max(6, pool.length * 2)));
+};
+$('#again').onclick = () => startRound();
+$('#doneSet').onclick = () => { paintSet(); showQ('set'); };
+$('#openSet').onclick = () => { stopListening(); paintSet(); showQ('set'); };
+
+// ---------- settings screen ----------
+const chips = $('#chips');
+chips.innerHTML = L.map(l => `<button data-id="${l.id}" aria-label="${esc(l.name)}" aria-pressed="false">${esc(l.ch)}</button>`).join('');
+$('#posSeg').innerHTML = POS.map(p => `<button data-v="${p}" aria-pressed="false">${PN[p]}</button>`).join('');
+function pressSeg(el, v) { for (const b of el.children) b.setAttribute('aria-pressed', String(Array.isArray(v) ? v.includes(b.dataset.v) : b.dataset.v === String(v))); }
+function paintSet() {
+  pressSeg($('#modeSeg'), S.mode);
+  pressSeg($('#ansSeg'), S.ans);
+  pressSeg($('#posSeg'), S.pos);
+  pressSeg($('#lenSeg'), S.len);
+  for (const b of chips.children) b.setAttribute('aria-pressed', String(S.letters.includes(b.dataset.id)));
+  $('#ansSet').hidden = S.mode !== 'name';
+  $('#askPosRow').hidden = S.mode !== 'name';
+  $('#extrasRow').hidden = S.mode !== 'name';
+  $('#askPos').checked = S.askPos; $('#tricky').checked = S.tricky; $('#extras').checked = S.extras;
+  const n = buildPool().length;
+  const pi = $('#poolInfo');
+  pi.className = n ? 'hint' : 'hint warn';
+  pi.textContent = n ? `${n} shape${n === 1 ? '' : 's'} to practise with these choices.` : 'Pick at least one letter to start.';
+  $('#start').disabled = !n;
+}
+function change(fn) { fn(); save(); paintSet(); }
+$('#modeSeg').onclick = e => { const b = e.target.closest('button'); if (b) change(() => S.mode = b.dataset.v); };
+$('#ansSeg').onclick = e => { const b = e.target.closest('button'); if (b) change(() => S.ans = b.dataset.v); };
+$('#lenSeg').onclick = e => { const b = e.target.closest('button'); if (b) change(() => S.len = +b.dataset.v); };
+$('#posSeg').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const p = b.dataset.v;
+  change(() => { if (S.pos.includes(p)) { if (S.pos.length > 1) S.pos = S.pos.filter(x => x !== p); } else S.pos = POS.filter(x => x === p || S.pos.includes(x)); });
+};
+chips.onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const id = b.dataset.id;
+  change(() => { S.letters = S.letters.includes(id) ? S.letters.filter(x => x !== id) : L.map(l => l.id).filter(x => x === id || S.letters.includes(x)); });
+};
+$('#allL').onclick = () => change(() => S.letters = L.map(l => l.id));
+$('#noneL').onclick = () => change(() => S.letters = []);
+$('#nonJ').onclick = () => change(() => S.letters = L.filter(l => l.kind === 'n').map(l => l.id));
+$('#askPos').onchange = e => change(() => S.askPos = e.target.checked);
+$('#tricky').onchange = e => change(() => S.tricky = e.target.checked);
+$('#extras').onchange = e => change(() => S.extras = e.target.checked);
+$('#start').onclick = () => startRound();
+
+// ---------- chart ----------
+const tbl = $('#tbl');
+tbl.innerHTML = `<thead><tr>${POS.map(p => `<th data-col="${p}" scope="col"><button type="button" aria-label="Cover or uncover the ${PN[p]} column"><span lang="ar">${PA[p]}</span><small>${PN[p]}</small></button></th>`).join('')}</tr></thead><tbody>${
+  L.map(l => `<tr class="${l.kind === 'n' ? 'nj' : ''}">${POS.map(p => { const gs = l.cells[p]; return `<td data-col="${p}"><b lang="ar"${gs.length > 1 ? ' class="many"' : ''}>${esc(gs.join(' '))}</b>${p === 'iso' ? `<small>${esc(l.name)}</small>` : ''}</td>`; }).join('')}</tr>`).join('')
+}</tbody>`;
+tbl.addEventListener('click', e => {
+  const th = e.target.closest('th');
+  if (th) {
+    const on = !th.classList.contains('cover');
+    th.classList.toggle('cover', on);
+    for (const td of tbl.querySelectorAll(`td[data-col="${th.dataset.col}"]`)) td.classList.toggle('cover', on);
+    return;
+  }
+  const td = e.target.closest('td.cover');
+  if (td) td.classList.remove('cover');
+});
+$('#uncover').onclick = () => { for (const c of tbl.querySelectorAll('.cover')) c.classList.remove('cover'); };
+
+// ---------- views ----------
+function showView(v) {
+  for (const id of ['play','set','done','chart']) $('#' + id).hidden = id !== v;
+  $('#tabQuiz').setAttribute('aria-pressed', String(v !== 'chart'));
+  $('#tabChart').setAttribute('aria-pressed', String(v === 'chart'));
+  if (v !== 'play') stopListening();
+}
+function showQ(v) { qv = v; if (location.hash !== '#chart') showView(v); }
+$('#tabQuiz').onclick = () => { if (location.hash === '#chart') location.hash = 'quiz'; else showView(qv); };
+$('#tabChart').onclick = () => { location.hash = 'chart'; };
+addEventListener('hashchange', () => showView(location.hash === '#chart' ? 'chart' : qv));
+
+document.addEventListener('keydown', e => {
+  if ($('#play').hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target.closest('input,textarea,select')) return;
+  if (/^[1-4]$/.test(e.key) && !opts.hidden) { const b = opts.children[+e.key - 1]; if (b && !b.disabled) b.click(); }
+  else if (e.key === 'Enter' && !next.hidden && !e.target.closest('button,a')) { e.preventDefault(); next.click(); }
+});
+
+window.claude?.hot?.snapshot?.(() => ({G, qv}));
+function boot(data) {
+  if (data && data.G && Array.isArray(data.G.items) && data.G.items.length) { G = data.G; qv = data.qv || 'play'; if (G.done) finish(); else paintQ(); }
+  else startRound();
+  paintSet();
+  showView(location.hash === '#chart' ? 'chart' : qv);
+  setTimeout(initVoice, 0);
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
